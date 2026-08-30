@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aesthetica | AI-Powered Aesthetic Studio & Content Creator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cinzel:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fbf7f5',
+              100: '#f6ede8',
+              200: '#edd9ce',
+              300: '#dfbcab',
+              400: '#cf9882',
+              500: '#be7860',
+              600: '#ad5e48',
+              700: '#904a39',
+              800: '#763f33',
+              900: '#61372d',
+              950: '#341a16',
+            },
+            dark: {
+              bg: '#0a0a0c',
+              card: 'rgba(18, 18, 22, 0.75)',
+              border: 'rgba(255, 255, 255, 0.08)',
+              glass: 'rgba(255, 255, 255, 0.03)'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            cinzel: ['Cinzel', 'serif'],
+            syne: ['Syne', 'sans-serif']
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'shimmer': 'shimmer 2s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-200% 0' },
+              '100%': { backgroundPosition: '200% 0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .glass-panel {
+        @apply bg-white/70 dark:bg-dark-card backdrop-blur-xl border border-black/5 dark:border-white/10 shadow-2xl;
+      }
+      .glass-button {
+        @apply bg-white/40 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/15 border border-black/10 dark:border-white/10 transition-all duration-300 backdrop-blur-md;
+      }
+      .gradient-text {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-amber-600 via-rose-500 to-purple-600 dark:from-amber-200 dark:via-rose-300 dark:to-purple-400;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(0,0,0,0.05);
+      }
+      .dark .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.02);
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(0,0,0,0.2);
+        border-radius: 9999px;
+      }
+      .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.15);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark-bg text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300 min-h-screen flex flex-col custom-scrollbar selection:bg-rose-500/30">
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-black/5 dark:border-white/10 px-4 lg:px-8 py-3.5 transition-all">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navTo('home')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-rose-500/20">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-syne text-xl font-bold tracking-wider gradient-text">AESTHETICA</span>
+          <span class="text-[10px] tracking-widest uppercase block text-gray-500 dark:text-gray-400 font-semibold">AI Creative Studio</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-full border border-black/5 dark:border-white/5">
+        <button onclick="app.navTo('home')" nav-id="home" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Home</button>
+        <button onclick="app.navTo('create')" nav-id="create" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Create</button>
+        <button onclick="app.navTo('templates')" nav-id="templates" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Templates</button>
+        <button onclick="app.navTo('story-ideas')" nav-id="story-ideas" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Story Ideas</button>
+        <button onclick="app.navTo('collage')" nav-id="collage" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Collage</button>
+        <button onclick="app.navTo('dp-maker')" nav-id="dp-maker" class="nav-link px-4 py-1.5 rounded-full text-xs font-semibold transition-all">DP Studio</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="app.toggleDarkMode()" class="glass-button p-2.5 rounded-full text-gray-600 dark:text-gray-300 hover:text-amber-500 transition-colors">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+        <button onclick="app.navTo('editor')" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white font-semibold text-xs tracking-wide shadow-lg shadow-rose-500/25 hover:shadow-rose-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2">
+          <i data-lucide="layout" class="w-4 h-4"></i>
+          <span>Open Canvas Editor</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8">
+
+    <section id="view-home" class="view-section space-y-16 py-6">
+      <div class="text-center space-y-6 max-w-3xl mx-auto py-12 relative">
+        <div class="absolute inset-0 -z-10 bg-gradient-to-r from-amber-500/10 via-rose-500/10 to-purple-500/10 blur-3xl rounded-full transform -translate-y-10"></div>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-button text-xs font-medium text-rose-500 dark:text-rose-300">
+          <i data-lucide="wand-2" class="w-3.5 h-3.5 animate-pulse"></i>
+          <span>Next-Gen Instagram Content Engine</span>
+        </div>
+        <h1 class="font-syne text-4xl sm:text-6xl font-extrabold tracking-tight">
+          Turn your photos into something <span class="gradient-text font-serif italic font-normal">aesthetic.</span>
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
+          Create aesthetic Instagram stories, collages, DP edits, and visual posts powered by context-aware AI layout styling.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <button onclick="app.navTo('create')" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white font-bold text-sm shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-105 transition-all flex items-center gap-2">
+            <span>Create Something</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <button onclick="app.navTo('templates')" class="px-8 py-3.5 rounded-full glass-button font-bold text-sm hover:scale-105 transition-all flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Explore Templates</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div onclick="app.navTo('story-ideas')" class="glass-panel p-6 rounded-3xl cursor-pointer hover:border-rose-500/50 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <i data-lucide="sparkles" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2">AI Story Ideas</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Generate 8+ complete aesthetic story compositions with dynamic frames, sticker graphics, and music vibes.</p>
+        </div>
+        <div onclick="app.navTo('collage')" class="glass-panel p-6 rounded-3xl cursor-pointer hover:border-purple-500/50 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <i data-lucide="grid" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Smart Collage Engine</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Instant torn-paper, film strip, polaroid, and magazine grids tailored to your photo sequence.</p>
+        </div>
+        <div onclick="app.navTo('dp-maker')" class="glass-panel p-6 rounded-3xl cursor-pointer hover:border-amber-500/50 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <i data-lucide="user-check" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Aesthetic DP Studio</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">Turn standard portraits into editorial profile pictures with custom aura gradients, blur & glow options.</p>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-syne text-2xl font-bold">Trending Aesthetics</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Curated style presets updated daily</p>
+          </div>
+          <button onclick="app.navTo('templates')" class="text-xs font-bold text-rose-500 flex items-center gap-1 hover:underline">
+            View All <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4" id="home-trending-grid">
+          </div>
+      </div>
+    </section>
+
+    <section id="view-create" class="view-section hidden space-y-8 max-w-4xl mx-auto py-6">
+      <div class="text-center space-y-2">
+        <h2 class="font-syne text-3xl font-extrabold">Studio Generator</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Step-by-step intelligent aesthetic composition setup</p>
+      </div>
+
+      <div class="flex items-center justify-between max-w-xl mx-auto px-4">
+        <div class="flex items-center gap-2 text-xs font-bold text-rose-500">
+          <span class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center">1</span>
+          <span>Upload</span>
+        </div>
+        <div class="w-12 h-0.5 bg-gray-200 dark:bg-gray-800"></div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-gray-400">
+          <span class="w-7 h-7 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 flex items-center justify-center">2</span>
+          <span>Style & Vibes</span>
+        </div>
+        <div class="w-12 h-0.5 bg-gray-200 dark:bg-gray-800"></div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-gray-400">
+          <span class="w-7 h-7 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 flex items-center justify-center">3</span>
+          <span>Generate</span>
+        </div>
+      </div>
+
+      <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-8">
+        <div class="space-y-6">
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4 text-rose-500"></i>
+            1. Select or Upload Photos & Audio
+          </h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div onclick="document.getElementById('creator-file-input').click()" class="border-2 border-dashed border-black/10 dark:border-white/15 hover:border-rose-500 dark:hover:border-rose-500 rounded-2xl p-6 text-center cursor-pointer transition-all hover:bg-black/5 dark:hover:bg-white/5 flex flex-col items-center justify-center min-h-[160px]">
+              <i data-lucide="upload-cloud" class="w-8 h-8 text-rose-500 mb-2"></i>
+              <span class="text-xs font-bold">Upload Photos</span>
+              <span class="text-[10px] text-gray-400 mt-1">PNG, JPG, WEBP (Multiple allowed)</span>
+              <input type="file" id="creator-file-input" multiple accept="image/*" class="hidden" onchange="app.handleImageUpload(event)" />
+            </div>
+
+            <div class="glass-panel p-4 rounded-2xl flex flex-col justify-between">
+              <div>
+                <label class="text-xs font-bold block mb-2 flex items-center gap-1.5">
+                  <i data-lucide="music" class="w-3.5 h-3.5 text-purple-400"></i>
+                  Attach Audio Vibe Track
+                </label>
+                <select id="creator-audio-select" onchange="app.handleAudioSelect(this.value)" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                  <option value="none">No Audio Attached</option>
+                  <option value="calm">Calm & Chill Lo-Fi (Soft Vibe)</option>
+                  <option value="sad">Midnight Melancholy (Moody Dark Vibe)</option>
+                  <option value="energetic">Hyperbeat Synth (Dynamic Bold Vibe)</option>
+                  <option value="romantic">Golden Hour Acoustic (Warm Romantic Vibe)</option>
+                  <option value="retro">90s Synthwave (Retro Film Grain Vibe)</option>
+                </select>
+              </div>
+              <div id="audio-vibe-indicator" class="text-[11px] p-2.5 rounded-xl bg-purple-500/10 text-purple-400 font-medium flex items-center gap-2 mt-3">
+                <i data-lucide="disc" class="w-3.5 h-3.5 animate-spin"></i>
+                <span>Audio visualizer sync enabled</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="creator-thumbnails" class="flex flex-wrap gap-3">
+            <span class="text-xs text-gray-400 italic">No photos uploaded yet. Click above or select preset samples below.</span>
+          </div>
+
+          <div class="pt-2">
+            <span class="text-[11px] font-semibold text-gray-400 block mb-2">Or click to load sample aesthetic photo sets:</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="app.loadSampleImages('fashion')" class="glass-button px-3 py-1.5 rounded-full text-xs">Street Fashion</button>
+              <button onclick="app.loadSampleImages('travel')" class="glass-button px-3 py-1.5 rounded-full text-xs">Coastal Travel</button>
+              <button onclick="app.loadSampleImages('minimal')" class="glass-button px-3 py-1.5 rounded-full text-xs">Minimalist Architecture</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-black/5 dark:border-white/5" />
+
+        <div class="space-y-6">
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4 text-purple-500"></i>
+            2. Content Purpose & Aesthetic Mood
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-bold block mb-2">Creation Format / Purpose</label>
+              <select id="creator-purpose" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                <option value="story">Instagram Story (1080x1920)</option>
+                <option value="aesthetic_story">Aesthetic Mood Story</option>
+                <option value="photo_dump">Weekly Photo Dump Collage</option>
+                <option value="profile_dp">Profile Picture / DP</option>
+                <option value="poster">Typography Poster (1080x1350)</option>
+                <option value="lockscreen">Lock Screen Wallpaper</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="text-xs font-bold block mb-2">Primary Aesthetic Mood</label>
+              <select id="creator-mood" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-rose-500">
+                <option value="Minimal">Minimal & Clean</option>
+                <option value="Vintage">Vintage & Film Grain</option>
+                <option value="Y2K">Y2K / Cyber Nostalgia</option>
+                <option value="Dark">Dark & Moody</option>
+                <option value="Pastel">Soft Pastel & Dreamy</option>
+                <option value="Editorial">Vogue / Editorial Magazine</option>
+                <option value="Desi">Desi / Bollywood Aesthetic</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="app.generateStudioConcepts()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white font-extrabold text-sm shadow-xl shadow-rose-500/30 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+          <i data-lucide="wand-2" class="w-5 h-5"></i>
+          <span>Synthesize AI Aesthetic Concepts</span>
+        </button>
+      </div>
+
+      <div id="creator-results-container" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <h3 class="font-syne text-xl font-bold">Generated Variations</h3>
+          <span class="text-xs text-rose-500 font-semibold">6 Concepts Generated</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="creator-results-grid">
+          </div>
+      </div>
+    </section>
+
+    <section id="view-templates" class="view-section hidden space-y-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-syne text-3xl font-extrabold">Template Discovery Studio</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Browse curated aesthetic layout designs and remix with your photos</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="template-filter-tabs">
+          </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6" id="templates-grid">
+        </div>
+    </section>
+
+    <section id="view-story-ideas" class="view-section hidden space-y-8 py-6">
+      <div class="text-center space-y-3 max-w-xl mx-auto">
+        <h2 class="font-syne text-3xl font-extrabold">AI Story Idea Studio</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Smart layout recommendations complete with stickers, color themes & vibe music</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div class="glass-panel p-6 rounded-3xl space-y-5 h-fit">
+          <h3 class="font-bold text-sm border-b border-black/5 dark:border-white/10 pb-3 flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-rose-500"></i>
+            Story Parameters
+          </h3>
+
+          <div>
+            <label class="text-[11px] font-bold block mb-1">Occasion / Context</label>
+            <select id="story-occasion" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs">
+              <option value="Casual Day Out">Casual Day Out</option>
+              <option value="Birthday Celebration">Birthday Celebration</option>
+              <option value="Night Out / Party">Night Out / Party</option>
+              <option value="Travel Memory">Travel & Adventure</option>
+              <option value="Outfit of the Day">OOTD / Fashion</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold block mb-1">Color Accent Theme</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="story-color-picker" value="#be7860" class="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0" />
+              <span class="text-xs text-gray-400">Auto Color Extractor Active</span>
+            </div>
+          </div>
+
+          <button onclick="app.generateStoryIdeas()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold text-xs shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Generate Story Concepts
+          </button>
+        </div>
+
+        <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6" id="story-ideas-grid">
+          </div>
+      </div>
+    </section>
+
+    <section id="view-collage" class="view-section hidden space-y-8 py-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-syne text-3xl font-extrabold">Advanced Collage Generator</h2>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Combine multiple photos into dynamic torn-paper, film strip, and magazine layouts</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="app.setCollagePreset('grid')" class="glass-button px-3 py-1.5 rounded-full text-xs font-semibold">Grid</button>
+          <button onclick="app.setCollagePreset('filmstrip')" class="glass-button px-3 py-1.5 rounded-full text-xs font-semibold">Filmstrip</button>
+          <button onclick="app.setCollagePreset('polaroid')" class="glass-button px-3 py-1.5 rounded-full text-xs font-semibold">Polaroid</button>
+          <button onclick="app.setCollagePreset('torn')" class="glass-button px-3 py-1.5 rounded-full text-xs font-semibold">Torn Paper</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 glass-panel p-6 rounded-3xl flex items-center justify-center min-h-[480px]">
+          <div id="collage-preview-box" class="w-full max-w-md aspect-[4/5] bg-black/5 dark:bg-white/5 rounded-2xl border border-black/10 dark:border-white/10 overflow-hidden relative p-4 flex flex-wrap gap-2 items-center justify-center">
+            </div>
+        </div>
+
+        <div class="glass-panel p-6 rounded-3xl space-y-6">
+          <h3 class="font-bold text-sm">Collage Controls</h3>
+          
+          <div class="space-y-3">
+            <label class="text-xs font-bold block">Photo Spacing & Border</label>
+            <input type="range" id="collage-gap" min="0" max="30" value="10" class="w-full accent-rose-500" oninput="app.updateCollageStyle()" />
+          </div>
+
+          <div class="space-y-3">
+            <label class="text-xs font-bold block">Corner Rounding</label>
+            <input type="range" id="collage-radius" min="0" max="40" value="12" class="w-full accent-rose-500" oninput="app.updateCollageStyle()" />
+          </div>
+
+          <div class="space-y-3">
+            <label class="text-xs font-bold block">Background Texture</label>
+            <select id="collage-bg-style" onchange="app.updateCollageStyle()" class="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl px-3 py-2 text-xs">
+              <option value="solid">Solid Palette Accent</option>
+              <option value="grain">Vintage Noise / Paper</option>
+              <option value="gradient">Soft Aura Gradient</option>
+            </select>
+          </div>
+
+          <button onclick="app.sendCollageToEditor()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-purple-600 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-2">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            Open Collage in Visual Editor
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-dp-maker" class="view-section hidden space-y-8 py-6">
+      <div class="text-center space-y-3 max-w-xl mx-auto">
+        <h2 class="font-syne text-3xl font-extrabold">Aesthetic Profile Picture Studio</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Generate high-impact Instagram avatars with custom backdrops and aura lighting</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <div class="glass-panel p-8 rounded-3xl flex flex-col items-center justify-center space-y-6">
+          <div class="relative group">
+            <div id="dp-preview-circle" class="w-56 h-56 rounded-full border-4 border-white/20 shadow-2xl overflow-hidden relative flex items-center justify-center bg-gray-800">
+              <img id="dp-preview-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-300" alt="DP Preview" />
+              <div id="dp-glow-layer" class="absolute inset-0 pointer-events-none rounded-full ring-8 ring-rose-500/30"></div>
+            </div>
+          </div>
+          <span class="text-xs text-gray-400 font-medium">Instagram Profile Frame Preview</span>
+        </div>
+
+        <div class="lg:col-span-2 glass-panel p-6 sm:p-8 rounded-3xl space-y-6">
+          <h3 class="font-bold text-sm border-b border-black/5 dark:border-white/10 pb-3">DP Preset Styles</h3>
+          
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button onclick="app.applyDPStyle('minimal')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Minimalist Neutral</button>
+            <button onclick="app.applyDPStyle('glow')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Cyber Aura Glow</button>
+            <button onclick="app.applyDPStyle('vintage')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Vintage Film Grain</button>
+            <button onclick="app.applyDPStyle('dark')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Dark Editorial</button>
+            <button onclick="app.applyDPStyle('pastel')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Dreamy Soft Pastel</button>
+            <button onclick="app.applyDPStyle('bw')" class="p-3 rounded-xl glass-button text-xs font-semibold text-left border hover:border-rose-500">Monochrome Noir</button>
+          </div>
+
+          <div class="space-y-4 pt-2">
+            <div>
+              <label class="text-xs font-bold block mb-1">Background Blur Level</label>
+              <input type="range" id="dp-blur" min="0" max="20" value="0" class="w-full accent-rose-500" oninput="app.updateDPFilters()" />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">Color Saturation & Tone</label>
+              <input type="range" id="dp-saturate" min="0" max="200" value="100" class="w-full accent-rose-500" oninput="app.updateDPFilters()" />
+            </div>
+          </div>
+
+          <button onclick="app.sendDPToEditor()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white font-bold text-xs shadow-lg hover:opacity-95 transition-all flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export 1080x1080 Profile Picture</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-editor" class="view-section hidden py-4 space-y-4">
+      <div class="glass-panel p-3 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="font-syne font-bold text-sm tracking-wide px-3">CANVAS STUDIO</span>
+          <div class="h-4 w-px bg-gray-300 dark:bg-gray-700"></div>
+          <button onclick="app.setCanvasFormat('story')" id="fmt-story" class="glass-button px-3 py-1 rounded-lg text-xs font-semibold">Story 9:16</button>
+          <button onclick="app.setCanvasFormat('post')" id="fmt-post" class="glass-button px-3 py-1 rounded-lg text-xs font-semibold">Post 1:1</button>
+          <button onclick="app.setCanvasFormat('portrait')" id="fmt-portrait" class="glass-button px-3 py-1 rounded-lg text-xs font-semibold">Portrait 4:5</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="app.toggleSafeArea()" class="glass-button px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span>Safe Area Guide</span>
+          </button>
+          <button onclick="app.applyAIEnhancement('aesthetic')" class="glass-button px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 flex items-center gap-1.5">
+            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+            <span>AI Auto-Aesthetic</span>
+          </button>
+          <button onclick="app.exportCanvasImage()" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold text-xs shadow-md hover:scale-105 transition-all flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export High-Res</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <div class="lg:col-span-3 glass-panel p-4 rounded-3xl space-y-6 max-h-[750px] overflow-y-auto custom-scrollbar">
+          <div>
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Add Elements</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="app.addTextToCanvas()" class="glass-button p-2.5 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1">
+                <i data-lucide="type" class="w-4 h-4 text-purple-400"></i>
+                <span>Add Text</span>
+              </button>
+              <button onclick="app.addStickerToCanvas()" class="glass-button p-2.5 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1">
+                <i data-lucide="smile" class="w-4 h-4 text-amber-400"></i>
+                <span>Add Sticker</span>
+              </button>
+              <button onclick="app.addFrameToCanvas()" class="glass-button p-2.5 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1">
+                <i data-lucide="square" class="w-4 h-4 text-rose-400"></i>
+                <span>Polaroid Frame</span>
+              </button>
+              <button onclick="document.getElementById('editor-img-add').click()" class="glass-button p-2.5 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-1">
+                <i data-lucide="image-plus" class="w-4 h-4 text-emerald-400"></i>
+                <span>Add Photo</span>
+              </button>
+              <input type="file" id="editor-img-add" class="hidden" accept="image/*" onchange="app.handleCanvasImageUpload(event)" />
+            </div>
+          </div>
+
+          <hr class="border-black/5 dark:border-white/5" />
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Aesthetic Filters</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="app.applyCanvasFilter('vintage')" class="glass-button py-2 rounded-xl text-xs font-medium">Vintage Grain</button>
+              <button onclick="app.applyCanvasFilter('cinematic')" class="glass-button py-2 rounded-xl text-xs font-medium">Cinematic Teal</button>
+              <button onclick="app.applyCanvasFilter('pastel')" class="glass-button py-2 rounded-xl text-xs font-medium">Soft Pastel</button>
+              <button onclick="app.applyCanvasFilter('bw')" class="glass-button py-2 rounded-xl text-xs font-medium">Noir B&W</button>
+            </div>
+          </div>
+
+          <hr class="border-black/5 dark:border-white/5" />
+
+          <div class="space-y-4">
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Image Adjustments</h4>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span>Brightness</span>
+                <span id="val-brightness">100%</span>
+              </div>
+              <input type="range" id="slider-brightness" min="50" max="150" value="100" class="w-full accent-rose-500" oninput="app.updateCanvasImageAdjustments()" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span>Contrast</span>
+                <span id="val-contrast">100%</span>
+              </div>
+              <input type="range" id="slider-contrast" min="50" max="150" value="100" class="w-full accent-rose-500" oninput="app.updateCanvasImageAdjustments()" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span>Film Grain Effect</span>
+                <span id="val-grain">0%</span>
+              </div>
+              <input type="range" id="slider-grain" min="0" max="50" value="0" class="w-full accent-rose-500" oninput="app.updateCanvasImageAdjustments()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-panel p-6 rounded-3xl flex items-center justify-center min-h-[580px] bg-black/20 relative overflow-hidden">
+          <div class="relative shadow-2xl rounded-xl overflow-hidden" id="canvas-container">
+            <canvas id="main-editor-canvas" class="block rounded-lg cursor-crosshair border border-white/10"></canvas>
+            <div id="safe-area-overlay" class="hidden absolute inset-0 border-y-[60px] border-rose-500/20 pointer-events-none flex flex-col justify-between p-4">
+              <span class="text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded font-mono w-fit">INSTAGRAM TOP UI SAFE ZONE</span>
+              <span class="text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded font-mono w-fit self-end">INSTAGRAM BOTTOM UI SAFE ZONE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 glass-panel p-4 rounded-3xl space-y-6 max-h-[750px] overflow-y-auto custom-scrollbar">
+          <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Canvas Layer Stack</h4>
+          
+          <div id="editor-layers-list" class="space-y-2">
+            </div>
+
+          <hr class="border-black/5 dark:border-white/5" />
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="bot" class="w-3.5 h-3.5 text-purple-400"></i>
+              Smart AI Prompt Actions
+            </h4>
+            <div class="flex flex-col gap-2">
+              <button onclick="app.applyAIEnhancement('minimal')" class="glass-button text-left px-3 py-2 rounded-xl text-xs font-medium">“Make it more minimal”</button>
+              <button onclick="app.applyAIEnhancement('cinematic')" class="glass-button text-left px-3 py-2 rounded-xl text-xs font-medium">“Make it cinematic”</button>
+              <button onclick="app.applyAIEnhancement('palette')" class="glass-button text-left px-3 py-2 rounded-xl text-xs font-medium">“Match photo color palette”</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="glass-panel border-t border-black/5 dark:border-white/10 py-6 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex items-center gap-2">
+        <span class="font-syne font-bold text-gray-900 dark:text-white">AESTHETICA AI</span>
+        <span>— All-in-one Aesthetic Instagram Content Studio</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#" class="hover:underline">Privacy Policy</a>
+        <a href="#" class="hover:underline">Terms of Service</a>
+        <a href="#" class="hover:underline">Presets Index</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * AESTHETICA - Core Application Architecture
+     */
+    class AestheticaApp {
+      constructor() {
+        this.currentView = 'home';
+        this.uploadedImages = [];
+        this.extractedPalette = ['#be7860', '#dfbcab', '#341a16', '#edd9ce'];
+        this.currentAudioVibe = 'none';
+        
+        // Canvas Editor Internal State
+        this.canvas = null;
+        this.ctx = null;
+        this.canvasWidth = 1080 / 2.5;
+        this.canvasHeight = 1920 / 2.5;
+        this.canvasFormat = 'story';
+        this.layers = [];
+        this.selectedLayerIndex = -1;
+
+        // Image Adjustments
+        this.adjustments = {
+          brightness: 100,
+          contrast: 100,
+          grain: 0
+        };
+
+        this.init();
+      }
+
+      init() {
+        // Initialize Icons
+        lucide.createIcons();
+        
+        // Populate Initial Mock Data Grid
+        this.renderHomeTrending();
+        this.renderTemplates('All');
+
+        // Setup Canvas HTML Element
+        this.initCanvas();
+
+        // Window Resize Responsiveness
+        window.addEventListener('resize', () => this.resizeCanvasIfNeeded());
+      }
+
+      toggleDarkMode() {
+        document.documentElement.classList.toggle('dark');
+      }
+
+      // Router Switcher
+      navTo(viewId) {
+        this.currentView = viewId;
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        
+        const target = document.getElementById(`view-${viewId}`);
+        if (target) {
+          target.classList.remove('hidden');
+        }
+
+        // Update Active Nav Styles
+        document.querySelectorAll('.nav-link').forEach(btn => {
+          if (btn.getAttribute('nav-id') === viewId) {
+            btn.className = 'nav-link px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-white/10 text-rose-500 shadow-sm';
+          } else {
+            btn.className = 'nav-link px-4 py-1.5 rounded-full text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-rose-500';
+          }
+        });
+
+        // Trigger view-specific re-renders
+        if (viewId === 'story-ideas') this.generateStoryIdeas();
+        if (viewId === 'collage') this.updateCollageStyle();
+        if (viewId === 'editor') this.redrawCanvas();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ---------------- UPLOAD & PALETTE EXTRACTION ----------------
+      handleImageUpload(event) {
+        const files = Array.from(event.target.files);
+        if (!files.length) return;
+
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const imgUrl = e.target.result;
+            this.uploadedImages.push(imgUrl);
